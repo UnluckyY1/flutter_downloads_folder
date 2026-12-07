@@ -30,7 +30,7 @@ To use this plugin, add `downloadsfolder` as a dependency in your `pubspec.yaml`
 
 ```yaml
 dependencies:
-  downloadsfolder: ^2.0.0-pre.2
+  downloadsfolder: ^2.0.0
 ```
 
 ## Setup

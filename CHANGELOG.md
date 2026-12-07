@@ -1,3 +1,46 @@
+## [2.0.0]
+First stable release of the 2.x line. This entry consolidates everything shipped in [2.0.0-pre.1] and [2.0.0-pre.2]; if you are upgrading from 1.2.0, this is the only section you need to read.
+
+#### Breaking Changes
+- **`copyFileIntoDownloadFolder` now returns `Future<SavedDownload?>`** (it returned `Future<bool?>` in 1.x). `SavedDownload` exposes:
+  - `file`: the saved file on disk.
+  - `contentUri`: the Android `MediaStore` `content://` URI on Android 10+, `null` on every other platform.
+
+  `null` is returned when the save fails.
+
+  **Migration:**
+  ```dart
+  // 1.x
+  final bool? ok = await copyFileIntoDownloadFolder(path, name);
+  if (ok == true) { ... }
+
+  // 2.0.0
+  final SavedDownload? saved = await copyFileIntoDownloadFolder(path, name);
+  if (saved != null) {
+    print(saved.file.path);
+    // Android 10+: use saved.contentUri for read / share / intent work.
+  }
+  ```
+  On Android 10+, scoped storage prevents your app from reading `file.path` back with `dart:io`, even though the file exists there. Use `contentUri` instead.
+- **Minimum Flutter SDK is now 3.44.0** (Dart `>=3.12.0`).
+- **The Android plugin uses Built-in Kotlin** and no longer applies the Kotlin Gradle Plugin (`kotlin-android`). Apps that have not migrated yet should follow the [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers).
+
+#### New Features
+- **`subDirectoryPath` parameter** on `copyFileIntoDownloadFolder` saves the file into a sub-folder of Downloads (for example `"Reports"`). Missing intermediate directories are created automatically. ([#9](https://github.com/UnluckyY1/flutter_downloads_folder/issues/9))
+- **`openAfterSave` parameter** on `copyFileIntoDownloadFolder` opens the saved file in the OS default viewer right after the copy.
+- **Swift Package Manager support** for iOS and macOS. The CocoaPods podspecs are still shipped for apps that have not adopted SPM.
+
+#### Bug Fixes
+- **iOS:** `openDownloadFolder` no longer hangs. The Dart future now resolves to `true` or `false`.
+- **Android 10+:** `copyFileIntoDownloadFolder` no longer throws. The saved file keeps its extension and `subDirectoryPath` is sanitized.
+- **Android < 10, iOS and desktop:** nested `subDirectoryPath` values no longer throw `PathNotFoundException`.
+
+#### Internal
+- Dropped the unused `dartx` dependency.
+- Added Dart unit tests, Kotlin unit tests, and a GitHub Actions CI workflow covering format, analyze, tests, and Android, iOS and macOS builds.
+- Corrected the podspec metadata and aligned the iOS minimum with the README at 12.0.
+- The example app gained a subdirectory field and an "Open file after save" toggle.
+
 ## [2.0.0-pre.2]
 #### Breaking Changes
 - **`copyFileIntoDownloadFolder` now returns `Future<SavedDownload?>`** instead of `Future<File?>`. `SavedDownload` exposes both `file` (the on-disk path) and `contentUri` (the Android `MediaStore` `content://` URI on Android 10+, `null` elsewhere). Use `contentUri` for any read / share / intent work on Android 10+ — scoped storage prevents raw `dart:io` access to `file.path` from the calling app even though the file exists. **Migration:** replace `saved.path` with `saved.file.path`.
