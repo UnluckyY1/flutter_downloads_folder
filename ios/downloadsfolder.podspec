@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'downloadsfolder'
-  s.version          = '2.0.0-pre.2'
+  s.version          = '2.0.0'
   s.summary          = 'Retrieve and operate on the platform downloads folder.'
   s.description      = <<-DESC
 A Flutter plugin for retrieving the path to the downloads folder and performing
